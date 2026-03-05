@@ -19,23 +19,14 @@ from telegram.ext import (
     Application,
     CommandHandler,
     CallbackQueryHandler,
-    MessageHandler,
     ContextTypes,
-    filters,
 )
 
 from handlers.start import start_command, main_menu_callback
 from handlers.test import start_test, handle_test_answer, simulator_click
 from handlers.education import show_education
 from handlers.cases import show_cases
-from handlers.premium import (
-    show_premium,
-    premium_join,
-    premium_send_proof,
-    handle_premium_proof,
-    premium_approve,
-    premium_reject,
-)
+from premium import register_premium_handlers
 from database.db import init_db
 
 logging.basicConfig(
@@ -59,24 +50,8 @@ def setup_handlers(application: Application):
 
     application.add_handler(CallbackQueryHandler(show_education, pattern="^education$"))
     application.add_handler(CallbackQueryHandler(show_cases, pattern="^cases$"))
-    application.add_handler(CallbackQueryHandler(show_premium, pattern="^premium$"))
-    application.add_handler(CallbackQueryHandler(premium_join, pattern="^premium_join$"))
-    application.add_handler(
-        CallbackQueryHandler(premium_send_proof, pattern="^premium_send_proof")
-    )
-    application.add_handler(
-        CallbackQueryHandler(premium_approve, pattern="^premium_approve:")
-    )
-    application.add_handler(
-        CallbackQueryHandler(premium_reject, pattern="^premium_reject:")
-    )
 
-    application.add_handler(
-        MessageHandler(
-            filters.PHOTO | filters.Document.ALL | filters.TEXT,
-            handle_premium_proof,
-        )
-    )
+    register_premium_handlers(application)
 
     application.add_handler(CallbackQueryHandler(main_menu_callback, pattern="^menu$"))
 
